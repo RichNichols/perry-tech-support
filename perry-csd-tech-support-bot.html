@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perry CSD Tech Support</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --navy-mid: #253360;
+    --gold: #e8a020;
+    --gold-light: #f5c060;
+    --cream: #faf8f3;
+    --cream-dark: #f0ece0;
+    --text: #1a2744;
+    --text-mid: #4a5578;
+    --text-light: #8892b0;
+    --white: #ffffff;
+    --border: #ddd8cc;
+    --bot-bubble: #f0ece0;
+    --user-bubble: #1a2744;
+    --shadow: 0 4px 24px rgba(26,39,68,0.10);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 560px;
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 580px;
+    border: 1px solid var(--border);
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    padding: 20px 24px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 120px; height: 120px;
+    background: var(--gold);
+    opacity: 0.08;
+    border-radius: 50%;
+  }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-icon svg { width: 24px; height: 24px; }
+  .header-info h1 {
+    font-size: 16px; font-weight: 600;
+    color: var(--white); letter-spacing: -0.2px;
+  }
+  .header-info p {
+    font-size: 12px; color: rgba(255,255,255,0.55);
+    margin-top: 2px; display: flex; align-items: center; gap: 5px;
+  }
+  .online-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+    box-shadow: 0 0 0 2px rgba(74,222,128,0.25);
+  }
+  .district-badge {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    background: rgba(232,160,32,0.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    z-index: 1;
+  }
+
+  /* Chat area */
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .chat::-webkit-scrollbar { width: 4px; }
+  .chat::-webkit-scrollbar-track { background: transparent; }
+  .chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-end; animation: fadeUp 0.25s ease; }
+  .msg.user { flex-direction: row-reverse; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .bot-avatar { background: var(--navy); color: var(--gold); }
+  .user-avatar { background: var(--gold); color: var(--navy); }
+
+  .bubble {
+    max-width: 76%;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .bot .bubble {
+    background: var(--bot-bubble);
+    color: var(--text);
+    border-radius: 4px 14px 14px 14px;
+    border: 1px solid var(--border);
+  }
+  .user .bubble {
+    background: var(--user-bubble);
+    color: var(--white);
+    border-radius: 14px 4px 14px 14px;
+  }
+  .bubble.typing {
+    display: flex; gap: 5px; align-items: center;
+    padding: 14px 16px;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-light);
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  .source-pill {
+    font-size: 10.5px;
+    color: var(--text-light);
+    margin-top: 5px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .source-pill svg { width: 11px; height: 11px; }
+
+  /* Suggestions */
+  .suggestions {
+    padding: 0 20px 12px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .chip {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .chip:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  /* Divider */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 14px 16px;
+    display: flex; gap: 10px; align-items: flex-end;
+    background: var(--white);
+  }
+  .input-area textarea {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    resize: none;
+    height: 42px;
+    max-height: 110px;
+    overflow: hidden;
+    color: var(--text);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-area textarea:focus { border-color: var(--navy); background: var(--white); }
+  .input-area textarea::placeholder { color: var(--text-light); }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    background: var(--navy);
+    border: none; border-radius: 12px;
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .send-btn:hover { background: var(--navy-mid); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { background: var(--border); cursor: not-allowed; }
+  .send-btn svg { width: 18px; height: 18px; }
+
+  /* Footer */
+  .footer {
+    padding: 8px 20px 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .footer a { color: var(--text-light); text-decoration: none; }
+  .footer a:hover { color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a2744" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="3"/>
+        <path d="M8 7V5a4 4 0 018 0v2"/>
+        <circle cx="9" cy="13.5" r="1.2" fill="#1a2744" stroke="none"/>
+        <circle cx="15" cy="13.5" r="1.2" fill="#1a2744" stroke="none"/>
+        <path d="M9.5 17c1.2 1 3.8 1 5 0" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="header-info">
+      <h1>Tech Support Assistant</h1>
+      <p><span class="online-dot"></span> Online — powered by your district knowledge</p>
+    </div>
+    <div class="district-badge">PERRY CSD</div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat" id="chat">
+    <div class="msg bot">
+      <div class="avatar bot-avatar">DT</div>
+      <div>
+        <div class="bubble">Hi there! 👋 I'm your Perry CSD tech support assistant. Ask me anything — device help, login issues, classroom tech, printing, and more. I'll find you a fast answer!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="suggestions" id="suggestions">
+    <button class="chip" onclick="useSuggestion(this)">Google Classroom</button>
+    <button class="chip" onclick="useSuggestion(this)">Chromebook help</button>
+    <button class="chip" onclick="useSuggestion(this)">Reset password</button>
+    <button class="chip" onclick="useSuggestion(this)">Printer setup</button>
+    <button class="chip" onclick="useSuggestion(this)">Zoom / video call</button>
+    <button class="chip" onclick="useSuggestion(this)">Student can't log in</button>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Input -->
+  <div class="input-area">
+    <textarea id="input" placeholder="Type your tech question…" rows="1"
+      onkeydown="handleKey(event)" oninput="resize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="send()" title="Send">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 2L15 22L11 13L2 9L22 2Z" fill="white"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="footer">
+    Questions not answered? Contact <a href="mailto:Rich.Nichols@g.perry.k12.ia.us">Rich Nichols</a> · 515-465-5496
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://api.anthropic.com/v1/messages";
+  const GMAIL_MCP = "https://gmail.mcp.claude.com/mcp";
+
+  const SYSTEM = `You are the Perry Community School District (Perry, Iowa) tech support assistant for teachers and staff.
+You have access to Gmail via MCP tools. When a question is asked:
+1. Search Gmail for relevant emails — past IT tickets, vendor threads, tech announcements, troubleshooting info, printer IPs, passwords, setup guides.
+2. Use what you find to write a clear, warm, step-by-step answer a non-technical teacher can follow.
+3. If you found relevant Gmail content, start with "Here's what I found:" — otherwise start with "Here's my best guidance:"
+4. Keep answers under 180 words. Use numbered steps for procedures. Be friendly and non-technical.
+5. For urgent issues, remind staff they can reach Rich Nichols at 515-465-5496 or Rich.Nichols@g.perry.k12.ia.us.`;
+
+  let history = [];
+
+  function addMsg(role, text, showSource) {
+    const chat = document.getElementById("chat");
+    const wrap = document.createElement("div");
+    wrap.className = `msg ${role}`;
+
+    const av = document.createElement("div");
+    av.className = `avatar ${role}-avatar`;
+    av.textContent = role === "bot" ? "DT" : "ME";
+
+    const inner = document.createElement("div");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    inner.appendChild(bubble);
+
+    if (role === "bot" && showSource) {
+      const pill = document.createElement("div");
+      pill.className = "source-pill";
+      pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> sourced from your Gmail`;
+      inner.appendChild(pill);
+    }
+
+    wrap.appendChild(av);
+    wrap.appendChild(inner);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+    return bubble;
+  }
+
+  function addTyping() {
+    const chat = document.getElementById("chat");
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot"; wrap.id = "typing";
+    wrap.innerHTML = `<div class="avatar bot-avatar">DT</div><div><div class="bubble typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById("typing");
+    if (el) el.remove();
+  }
+
+  async function send() {
+    const input = document.getElementById("input");
+    const btn = document.getElementById("sendBtn");
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = ""; input.style.height = "42px";
+    btn.disabled = true;
+    document.getElementById("suggestions").style.display = "none";
+
+    addMsg("user", text, false);
+    history.push({ role: "user", content: text });
+    addTyping();
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: SYSTEM,
+          messages: history,
+          mcp_servers: [{ type: "url", url: GMAIL_MCP, name: "gmail" }]
+        })
+      });
+
+      const data = await res.json();
+      removeTyping();
+
+      const replyText = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n") || "I couldn't find an answer right now. Please contact Rich Nichols at 515-465-5496.";
+      const usedGmail = (data.content || []).some(b => b.type === "mcp_tool_use");
+
+      history.push({ role: "assistant", content: data.content || [{ type: "text", text: replyText }] });
+      addMsg("bot", replyText, usedGmail);
+    } catch (e) {
+      removeTyping();
+      addMsg("bot", "Sorry, I'm having trouble connecting right now. Please reach out to Rich Nichols at 515-465-5496 or Rich.Nichols@g.perry.k12.ia.us.", false);
+      history.pop();
+    }
+
+    btn.disabled = false;
+    input.focus();
+  }
+
+  function useSuggestion(el) {
+    document.getElementById("input").value = el.textContent;
+    send();
+  }
+
+  function handleKey(e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  }
+
+  function resize(el) {
+    el.style.height = "42px";
+    el.style.height = Math.min(el.scrollHeight, 110) + "px";
+  }
+</script>
+</body>
+</html>
